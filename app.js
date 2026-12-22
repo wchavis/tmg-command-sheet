@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.8.1';
+  var VERSION = '1.9.0';
   var DATA = window.TMG_DATA;
   var root = document.getElementById('app');
 
@@ -130,7 +130,24 @@
     });
   }
   function fac(a) { return DATA.factions[a.faction]; }
-  function unitDef(f, id) { for (var i = 0; i < f.units.length; i++) { if (f.units[i].id === id) { return f.units[i]; } } return null; }
+  /* Ashes of the UED (Stukov's Forces): Terran Ground Mechanical units may join a Zerg army as Infested units, CP costs paid in BM. */
+  var UED_IDS = ['goliath', 'siege-tank', 'diamondback', 'hellion', 'hellbat', 'thor', 'cyclone', 'widow-mine', 'vulture'];
+  function uedUnits(f) {
+    if (f.id !== 'zerg') { return []; }
+    if (!f.uedCache) {
+      var t = DATA.factions.terran;
+      f.uedCache = (t ? t.units.filter(function (u) { return UED_IDS.indexOf(u.id) !== -1 && u.slot !== 'Summoned'; }) : []).map(function (u) {
+        var c = JSON.parse(JSON.stringify(u).replace(/(\d+(?:-\d+)?) CP\b/g, '$1 BM'));
+        delete c.tag; delete c.excludes; c.ued = true; return c;
+      });
+    }
+    return f.uedCache;
+  }
+  function unitDef(f, id) {
+    for (var i = 0; i < f.units.length; i++) { if (f.units[i].id === id) { return f.units[i]; } }
+    var u = uedUnits(f); for (var j = 0; j < u.length; j++) { if (u[j].id === id) { return u[j]; } }
+    return null;
+  }
   function cardDef(f, id) { for (var i = 0; i < f.cards.length; i++) { if (f.cards[i].id === id) { return f.cards[i]; } } return null; }
   function shortName(def) { return def.name.replace(/\s*\(.*\)$/, ''); }
   function plural(s) { return /s$/.test(s) ? s : s + 's'; }
@@ -207,6 +224,8 @@
       var a = norm(u.id), b = norm(u.name), strip = function (x) { return norm(String(x || '').replace(/\(.*?\)/g, '')); };
       for (var i = 0; i < f.units.length; i++) { var d = f.units[i]; if (norm(d.id) === a || norm(d.name) === a || norm(d.name) === b) { return d; } }
       for (var j = 0; j < f.units.length; j++) { var e = f.units[j]; if (strip(e.name) === strip(u.name) || strip(e.name) === a) { return e; } }
+      var ued = uedUnits(f);
+      for (var k = 0; k < ued.length; k++) { var g = ued[k]; if (norm(g.id) === a || norm(g.name) === b || strip(g.name) === strip(u.name)) { return g; } }
       return null;
     }
     function findCard(id) {
@@ -288,13 +307,19 @@
         if (ids.indexOf(x) !== -1 && !shown[x + q.def.id]) { shown[q.def.id + x] = true; out.push(q.def.name + ' and ' + unitDef(f, x).name + ' can\'t be in the same army.'); }
       });
     });
-    var creep = 0;
+    var fcard = cardDef(f, a.factionCard) || {}, pick = fcard.pick || 'creep', other = pick === 'creep' ? 'virus' : 'creep', picked = 0, wrong = 0;
     a.cards.forEach(function (id) {
       var c = cardDef(f, id); if (!c) { return; }
-      if (c.type === 'creep') { creep++; }
+      if (c.type === pick) { picked++; }
+      if (c.type === other) { wrong++; }
       if (c.tag && c.tag !== tag) { out.push(c.name + ' is tagged ' + c.tag + ', but your faction card is ' + fcName + '.'); }
     });
-    if (f.creepRule && creep !== 1) { out.push('Zerg Creep: the faction card asks for exactly one Creep card (you have ' + creep + ').'); }
+    if (f.creepRule) {
+      var pn = pick === 'virus' ? 'Virus' : 'Creep';
+      if (picked !== 1) { out.push((pick === 'virus' ? 'Infestation' : 'Zerg Creep') + ': the faction card asks for exactly one ' + pn + ' card (you have ' + picked + ').'); }
+      if (wrong) { out.push(fcName + ' doesn\'t use ' + (other === 'virus' ? 'Virus' : 'Creep') + ' cards.'); }
+    }
+    squadsOf(a).forEach(function (q) { if (q.def.ued && !fcard.ued) { out.push(q.def.name + ' is a Terran unit; only Stukov\'s Forces (Ashes of the UED) can take it.'); } });
     return out;
   }
   function armyTotals(a) {
@@ -538,8 +563,8 @@
     });
     if (ui.adding) {
       h += '<div class="card plain stack"><div class="row" style="justify-content:space-between"><h3>Add a unit</h3><button class="btn small" data-act="cancel-add">Cancel</button></div><div class="picker">';
-      f.units.forEach(function (d) {
-        h += '<button class="pick" data-act="pick-unit" data-unit="' + d.id + '"><span class="n">' + esc(d.name) + '</span><span class="d">' + esc(d.slot) + ' · ' + minModels(d) + (maxModels(d) > minModels(d) ? '–' + maxModels(d) : '') + ' models' + (d.tag ? ' · ' + esc(d.tag) : '') + '</span></button>';
+      f.units.concat((cardDef(f, a.factionCard) || {}).ued ? uedUnits(f) : []).forEach(function (d) {
+        h += '<button class="pick" data-act="pick-unit" data-unit="' + d.id + '"><span class="n">' + esc(d.name) + '</span><span class="d">' + esc(d.slot) + ' · ' + minModels(d) + (maxModels(d) > minModels(d) ? '–' + maxModels(d) : '') + ' models' + (d.tag ? ' · ' + esc(d.tag) : '') + (d.ued ? ' · Infested Terran' : '') + '</span></button>';
       });
       h += '</div></div>';
     } else {
@@ -553,8 +578,8 @@
       h += '<label class="choice' + (on ? ' on' : '') + '"><input type="radio" name="fc" data-in="fc" value="' + c.id + '"' + (on ? ' checked' : '') + '><span class="c"><span class="n">' + esc(c.name) + '</span><span class="d">Slots: ' + esc(c.slots) + ' · ' + RC + ' ' + c.bm + '</span></span></label>';
     });
     h += '</div>';
-    ['tactical', 'creep'].filter(function (type) { return f.cards.some(function (c) { return c.type === type; }); }).forEach(function (type) {
-      h += secHead(ICON.cards, 'Command cards', type === 'creep' ? 'Creep card' : 'Tactical cards', '', '');
+    ['tactical', 'creep', 'virus'].filter(function (type) { return f.cards.some(function (c) { return c.type === type; }); }).forEach(function (type) {
+      h += secHead(ICON.cards, 'Command cards', type === 'creep' ? 'Creep card' : (type === 'virus' ? 'Virus card (Stukov\'s Forces)' : 'Tactical cards'), '', '');
       h += '<div class="grid2">';
       f.cards.filter(function (c) { return c.type === type; }).forEach(function (c) {
         var on = a.cards.indexOf(c.id) !== -1;
@@ -898,7 +923,7 @@
       h += '<div class="card plain cardrow' + (flippable ? ' flippable' : '') + (ex ? ' ab exhausted' : '') + '"' + (flippable && !askOpen ? ' data-act="' + (ex ? 'ready' : 'flip') + '" data-card="' + c.id + '" role="button" tabindex="0" aria-label="' + (ex ? 'Ready ' : 'Flip ') + esc(c.name) + '"' : '') +
         ' style="' + (c.type === 'faction' ? 'border-color:var(--accent)' : '') + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap">' +
         (cardArt(c) ? '<img class="cardicon" src="' + cardArt(c) + '" alt="">' : '') + '<div class="stack" style="gap:3px;min-width:0;flex:1"><h3 style="font-size:15px;font-family:var(--display);font-weight:600">' + esc(c.name) + '</h3><span class="muted" style="font-size:12px;line-height:1.4">' +
-        esc([c.type === 'faction' ? 'Faction' : (c.type === 'creep' ? 'Creep card' : null), c.unique ? 'Unique' : null, c.slots ? c.slots : null, c.tag || null].filter(Boolean).join(' · ')) + '</span></div>' +
+        esc([c.type === 'faction' ? 'Faction' : (c.type === 'creep' ? 'Creep card' : (c.type === 'virus' ? 'Virus card' : null)), c.unique ? 'Unique' : null, c.slots ? c.slots : null, c.tag || null].filter(Boolean).join(' · ')) + '</span></div>' +
         '<span class="mono" style="color:var(--muted)">' + (c.bm ? RC + ' ' + c.bm : '') + '</span></div>' +
         (ex ? '<div class="row" style="justify-content:space-between"><span class="badge exh">' + (ex === 'bm' ? 'EXHAUSTED · SPENT FOR +' + c.bm + ' ' + RC : 'EXHAUSTED · ABILITY USED') + '</span><span class="mono" style="color:var(--muted);font-size:11px">TAP TO READY</span></div>' : '') +
         (flippable && !ex && !askOpen ? '<span class="mono" style="color:var(--muted);font-size:11px">TAP TO FLIP</span>' : '') +

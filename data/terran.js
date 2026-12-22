@@ -1,5 +1,5 @@
 /* Terran card library for TMG Command Sheet.
- * Source: Archon Studio Terran P2P card sheets (Wave 1 May 2026 v1.0; Waves 2-3 September 2026 v1.0).
+ * Source: Archon Studio Terran P2P card sheets (Wave 1 May 2026 v1.0; Waves 2-3 September 2026 v1.0; Wave 4 December 2026 v1.0).
  * Ability text is a short summary in our own words; the printed cards have the full wording.
  * Phases: any | move | assault | combat. Reminders use phase "assault" or "score".
  */
@@ -195,7 +195,19 @@
         STRUCTURE,
         A('Overwatch', 'assault', 'Reaction', '0 CP', 'An enemy unit ends its activation within 8": this unit makes a ranged attack against it right away.')],
       weapons: [W('Gauss Cannon', 'assault', '8', 'All', '6', '3+', '-', '-', '1', 'PINPOINT')],
-      upgrades: [] }
+      upgrades: [] },
+
+    /* ---- Wave 4 ---- */
+    { id: 'firebat', name: 'Firebat', slot: 'Core', role: 'Damage Dealer', size: 2, speed: '4/7', armour: '5+', evade: '6+', hp: 3,
+      brackets: [[1, 2, 0], [3, 4, 1], [5, 6, 2]],
+      abilities: [STIM('Perdition Flamethrower', 3),
+        A('Fire It Up', 'assault', 'Passive', '', 'Shooting the Perdition Flamethrower: 1 model may use a Flamer Template instead of rolling its RoA (up to 2 models while the unit\'s current Supply is 2).')],
+      weapons: [W('Perdition Flamethrower', 'assault', '8', 'Ground', '2', '3+', 'Light', 'D3', '1', 'ANTI-EVADE (1), INSTANT'),
+        W('Flame Strike', 'combat', 'E', 'Ground', '2', '3+', 'Light', 'D3', '1')],
+      upgrades: [
+        { id: 'incinerator-gauntlets', name: 'Incinerator Gauntlets', abilities: [A('Incinerator Gauntlets', 'move', 'Active', '1 CP', 'Set a Fire Wall token within 4" in open space. When a unit moves through it, or ends a Move, Deploy, Run, Charge, Disengage or Close Ranks (or is set) within 1" of it, remove the token: that unit suffers HITS 5 (1), and a charging unit can\'t resolve IMPACT.')] },
+        { id: 'need-a-light', name: 'Need a Light?', abilities: [A('Need a Light?', 'combat', 'Passive', '', 'Attacking with Flame Strike: 1 model may use a Flamer Template instead of rolling its RoA.')] }
+      ] }
   ];
 
   var cards = [
@@ -243,7 +255,12 @@
         A('Mark for Death', 'move', 'Active', '', 'Pick an enemy unit anywhere. When a friendly unit attacks it, its first melee or ranged weapon used gains CRITICAL HIT (1) and PRECISION (1).'),
         R('Griffin Support: drone leaves', 'score', 'If you set a Sabotage Drone with Griffin Support, remove it now.', 'end of round')] },
     { id: 'vanadium-plating', name: 'Vanadium Plating', type: 'tactical', bm: 1, slots: '1 Support',
-      abilities: [A('Crystalline Alloy', 'any', 'Reaction', '', 'Before a friendly Mechanical unit makes an armour roll: it gains DODGE (2) for that roll.')] }
+      abilities: [A('Crystalline Alloy', 'any', 'Reaction', '', 'Before a friendly Mechanical unit makes an armour roll: it gains DODGE (2) for that roll.')] },
+
+    /* ---- Wave 4 ---- */
+    { id: 'barracks-reactor', name: 'Barracks (Reactor)', type: 'tactical', unique: true, bm: 1, slots: '3 Core',
+      abilities: [GO_GO,
+        A('Terran Charge', 'assault', 'Reaction', '', 'Right after a friendly Biological unit completes a successful charge, resolve IMPACT (1) 4+.', 'charging')] }
   ];
 
   window.TMG_DATA = window.TMG_DATA || { factions: {} };
@@ -254,7 +271,8 @@
     sources: [
       { file: 'StarCraft-Terran-P2P-Card-Sheets-A4_EN.pdf', label: 'Wave 1 card sheets', version: 'May 2026, v1.0' },
       { file: 'StarCraft-Terran-P2P-W2-Card-Sheets-A4_EN.pdf', label: 'Wave 2 card sheets', version: 'September 2026, v1.0' },
-      { file: 'StarCraft-Terran-P2P-W3-Card-Sheets-A4_EN.pdf', label: 'Wave 3 card sheets', version: 'September 2026, v1.0' }
+      { file: 'StarCraft-Terran-P2P-W3-Card-Sheets-A4_EN.pdf', label: 'Wave 3 card sheets', version: 'September 2026, v1.0' },
+      { file: 'StarCraft-Terran-P2P-W4-Card-Sheets-A4_EN.pdf', label: 'Wave 4 card sheets', version: 'December 2026, v1.0' }
     ],
     units: units,
     cards: cards

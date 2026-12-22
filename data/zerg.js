@@ -1,5 +1,5 @@
 /* Zerg card library for TMG Command Sheet.
- * Source: Archon Studio Zerg P2P card sheets (Wave 1 May 2026 v1.0, Wave 2 v1.06.26, Wave 3 September 2026 v1.0).
+ * Source: Archon Studio Zerg P2P card sheets (Wave 1 May 2026 v1.0, Wave 2 v1.06.26, Wave 3 September 2026 v1.0, Wave 4 December 2026 v1.0).
  * Ability text is a short summary in our own words; the printed cards have the full wording.
  * Phases: any | move | assault | combat. Reminders use phase "assault" or "score".
  */
@@ -32,6 +32,11 @@
   var CREEP_REMOVAL = A('Creep Removal', 'any', 'Passive', '', 'An enemy unit that ends a Move, Deploy, Run, Charge or Disengage within 1" of a friendly Creep Tumor removes that tumor.');
   var LIVING_GLOB = A('Living Glob of Tissue', 'any', 'Passive', '', 'Creep Tumors have STAY IN PLAY and DISPLACEMENT.');
   var ZERG_CREEP = A('Zerg Creep', 'any', 'Passive', '', 'During army building, take exactly one Creep card and pay its cost.', 'army building');
+  var SPREAD_INF = A('Spread Infestation', 'move', 'Active', '1 BM', 'Pick an enemy unit within 8". It gains Infestation (counts as a DEBUFF for special abilities).');
+  var STUKOV_CREEP = A('Stukov\'s Creep', 'any', 'Passive', '', 'An enemy unit that ends a Move, Deploy, Run, Charge or Disengage within 1" of a friendly Creep Tumor removes that tumor. Creep Tumors have STAY IN PLAY and DISPLACEMENT.');
+  var LIVE_FOR_SWARM = A('Live for the Swarm!', 'any', 'Passive', '', 'Attacking an enemy with Infestation, or a unit within 6" of a Source of Creep or Creep Tumor: the Infested C-14 Rifle and all close combat attacks gain PRECISION (2).');
+  var PLAGUED_MUNITIONS = A('Plagued Munitions', 'assault', 'Passive', '', 'After an Infested C-14 Rifle attack, if the target took damage it also suffers NON-LETHAL DAMAGE (1).');
+  var DETONATION = function (n) { return A('Detonation', 'any', 'Reaction', '1 BM', 'Right before models in this unit are destroyed: enemy units within 2" suffer HITS 1 (' + n + ') per model about to be destroyed.'); };
   var CREEP_SPREAD = A('Creep Spread', 'move', 'Active', '', 'Place a Creep Tumor within 6" of a friendly entry edge or friendly Creep Tumor. No line of sight needed.');
 
   var ROACH_UPGRADES = function (glialCost, tunnelPhase) {
@@ -194,6 +199,46 @@
         A('Structure', 'any', 'Passive', '', 'Can\'t activate or take actions, counts as 0 Supply, never controls or contests markers, and can\'t be targeted by abilities unless stated.'),
         A('Omega Network', 'any', 'Passive', '', 'Its base is an entry edge: each round, friendly units with combined Supply 2 or less may deploy through it. A friendly unit ending a Move, Disengage or Run touching it may return to reserves.')],
       weapons: [],
+      upgrades: [] },
+    { id: 'stukov', name: 'Stukov', unique: true, slot: 'Hero', role: 'Tactician', size: 2, speed: '7', armour: '4+', evade: '6+', hp: 10,
+      brackets: [[1, 1, 1]],
+      abilities: [COMMANDER, SPREAD_INF,
+        A('Admiral of the Infested', 'move', 'Active', '1 BM', 'Pick an enemy unit within 8" with Infestation: it counts as activated this phase (set an activation marker by it) and loses Infestation. Then you may pick a non-unique friendly Infested unit within 8" of it and remove its activation marker.'),
+        A('Corrode Armor', 'assault', 'Reaction', '1 BM', 'Right after this unit makes a ranged attack, the target gains DEBUFF Armour (1).'),
+        DEV(6, '4+')],
+      weapons: [W('Corrosive Blast', 'assault', '8', 'Ground', '3', '3+', 'Light, Armoured', 'D3', '1'),
+        W('Infested Arm', 'combat', 'E', 'Ground', '3', '3+', 'Armoured', 'D3', '2')],
+      upgrades: [
+        { id: 'plague-warden', name: 'Plague Warden', abilities: [A('Plague Warden', 'any', 'Passive', '', 'Enemy units with Infestation within 6" count as 1 less Supply (minimum 0) for controlling and contesting markers and completing objectives.')] },
+        { id: 'bio-kill-switch', name: 'Bio-Kill Switch', abilities: [A('Bio-Kill Switch', 'assault', 'Active', '0 BM', 'Each enemy unit with Infestation on the battlefield suffers DAMAGE (2). Then remove Infestation from the units that took damage.')] }
+      ] },
+    { id: 'infested-marine', name: 'Infested Marine', slot: 'Core', role: 'Damage Dealer', size: 2, speed: '3/6', armour: '4+', evade: '6+', hp: 2,
+      brackets: [[1, 3, 1], [4, 6, 2]],
+      abilities: [LIVE_FOR_SWARM, DETONATION(1), PLAGUED_MUNITIONS, DEV(2, '4+')],
+      weapons: [W('Infested C-14 Rifle', 'assault', '12', 'All', '2', '4+', 'Light', 'D3', '1', 'BURST FIRE 6" (2)'),
+        W('Strike', 'combat', 'E', 'Ground', '1', '4+', '-', '-', '1')],
+      upgrades: [
+        { id: 'burrow-ambush', name: 'Burrow Ambush', abilities: [BURROW_AMBUSH] },
+        { id: 'missile-launcher', name: 'Infested Missile Launcher', replaces: 'Infested C-14 Rifle', weapons: [
+          W('Missile Launcher: Acid Blast', 'assault', '6', 'All', '3', '3+', '-', '-', '1', 'CRITICAL HIT (1), LONG RANGE (12"), PIERCE Armoured (2), SPECIALIST'),
+          W('Missile Launcher: Scourgeshot', 'assault', '12', 'All', '3', '3+', '-', '-', '1', 'BURST FIRE 6" (2), SPECIALIST')] },
+        { id: 'wild-mutation', name: 'Wild Mutation', replaces: 'Infested C-14 Rifle', weapons: [W('Wild Mutation', 'combat', 'E', 'Ground', '2', '3+', 'Armoured', 'D3+1', '1')] }
+      ] },
+    { id: 'infested-trooper', name: 'Infested Trooper (Infested Marine)', tag: 'Stukov\'s Forces', slot: 'Elite', role: 'Damage Dealer', size: 2, speed: '3/6', armour: '4+', evade: '6+', hp: 4,
+      brackets: [[1, 1, 0], [2, 3, 1]],
+      abilities: [LIVE_FOR_SWARM, DETONATION(2), BURROW_AMBUSH, SPREAD_INF, PLAGUED_MUNITIONS, DEV(2, '4+')],
+      weapons: [W('Infested C-14 Rifle', 'assault', '12', 'All', '3', '3+', 'Light', 'D3', '1', 'BURST FIRE 6" (2)'),
+        W('Bayonet', 'combat', 'E', 'Ground', '2', '5+', '-', '-', '1')],
+      upgrades: [] },
+    { id: 'infested-missile-turret', name: 'Infested Missile Turret', tag: 'Stukov\'s Forces', unique: true, slot: 'Other', role: 'Tactician', size: 3, speed: '-', armour: '5+', evade: '-', hp: 8,
+      brackets: [[1, 1, 0]],
+      abilities: [
+        A('Detection', 'any', 'Passive', '', 'Enemy units within 8" of this unit lose Hidden.'),
+        SOURCE_OF_CREEP,
+        A('Infestation', 'any', 'Reaction', '0 BM', 'When an enemy unit with Infestation drops to 0 Supply or is destroyed, you may give Infestation to another enemy unit within 8" of it (counts as a DEBUFF).'),
+        A('Structure', 'any', 'Passive', '', 'Can\'t activate or take actions, counts as 0 Supply, never controls or contests markers, and can\'t be targeted by abilities unless stated.'),
+        A('Ocular Overwatch', 'assault', 'Reaction', '0 BM', 'When an enemy Flying unit ends its activation within 14", this unit makes a ranged attack against it.')],
+      weapons: [W('Firefly Missiles', 'assault', '14', 'Flying', '8', '4+', 'Light, Armoured', 'D3', '1', 'ANTI-EVADE (1)')],
       upgrades: [] }
   ];
 
@@ -207,6 +252,10 @@
     { id: 'zagaras-swarm', name: 'Zagara\'s Swarm', type: 'faction', tag: 'Zagara\'s Swarm', unique: true, bm: 1, slots: '4 Core, 1 Support, 1 Hero',
       abilities: [A('Instinctive Reaction', 'any', 'Reaction', '', 'An enemy declares a close combat attack against a friendly unit: that unit may Evade it.'), ZERG_CREEP,
         A('Scourge Queen', 'combat', 'Active', '', 'If the active unit has more models than all engaged enemy units combined, its close combat weapons gain INSTANT and PRECISION (4).')] },
+    { id: 'stukovs-forces', name: 'Stukov\'s Forces', type: 'faction', tag: 'Stukov\'s Forces', unique: true, bm: 1, slots: '4 Core, 2 Elite, 1 Hero', pick: 'virus', ued: true,
+      abilities: [A('Ashes of the UED', 'any', 'Passive', '', 'Army building: you may include Terran Ground Mechanical units. They gain the Infested tag, their CP costs become BM, and they can\'t gain Burrowed.', 'army building'),
+        A('Infestation', 'any', 'Passive', '', 'During army building, take exactly one Virus card and pay its cost.', 'army building'),
+        A('Hostile Incubation', 'move', 'Active', '', 'With no friendly Infested Missile Turret on the table, set one anywhere at ground level more than 10" from enemies. It can\'t use its special abilities (except Structure) this round.')] },
 
     { id: 'spawning-pool', name: 'Spawning Pool', type: 'tactical', bm: 1, slots: '1 Core',
       abilities: [A('Feral Rage', 'combat', 'Active', '', 'The active unit\'s first close combat weapon used gains PRECISION (2).')] },
@@ -238,6 +287,13 @@
       abilities: [A('Poisonous Essence', 'move', 'Active', '', 'Mark the active friendly unit. At end of the Assault phase, Biological enemies engaged with it suffer NON-LETHAL DAMAGE (2).', 'lands end of assault'),
         A('Tunnel Network', 'move', 'Active', '', 'The active, unengaged Ground unit returns to reserves instead of taking an action.'),
         R('Poisonous Essence lands', 'assault', 'End of this phase: Biological enemies engaged with the marked unit suffer NON-LETHAL DAMAGE (2).', 'end of assault phase')] },
+    { id: 'infested-barracks', name: 'Infested Barracks', type: 'tactical', bm: 1, slots: '1 Core',
+      abilities: [A('For the Swarm!', 'move', 'Active', '', 'The active Biological Ground unit makes a 2" Move. It doesn\'t count toward its action limit.')] },
+    { id: 'hive', name: 'Hive', type: 'tactical', unique: true, bm: 1, slots: '1 Elite, 1 Core',
+      abilities: [A('Brutal Instinct', 'move', 'Reaction', '', 'Right after an enemy unit ends its activation within 12" of a friendly Ground unit: that friendly unit gains or loses Burrowed.'), CREEP_SPREAD] },
+    { id: 'infested-command-center', name: 'Infested Command Center', type: 'tactical', tag: 'Stukov\'s Forces', unique: true, bm: 1, slots: '1 Elite',
+      abilities: [A('Parasitic Bio-Toxins', 'move', 'Reaction', '', 'Right after a friendly Infested unit ends an action within 8" of an enemy unit: that enemy gains Infestation (a DEBUFF).'),
+        A('Scanner Sweep', 'move', 'Active', '', 'Place a faction indicator anywhere. Enemy units within 6" of it lose Hidden.')] },
 
     { id: 'accelerating-creep', name: 'Accelerating Creep', type: 'creep', unique: true, bm: 0, slots: '',
       abilities: [A('Speed on Creep', 'any', 'Passive', '', 'The active friendly Zerg unit gets +1 Speed while on Creep.'), LIVING_GLOB, CREEP_REMOVAL] },
@@ -245,7 +301,14 @@
       abilities: [CREEP_REMOVAL, LIVING_GLOB,
         A('Malevolent Matriarch', 'assault', 'Passive', '', 'An active friendly Zerg unit that declares a charge while on Creep gets +1 to IMPACT hit rolls.', 'charging')] },
     { id: 'reactive-creep', name: 'Reactive Creep', type: 'creep', tag: 'Zagara\'s Swarm', unique: true, bm: 0, slots: '',
-      abilities: [A('Reactive Tissue', 'any', 'Passive', '', 'A friendly Zerg unit on Creep gains DODGE (1) against attacks targeting it.'), LIVING_GLOB, CREEP_REMOVAL] }
+      abilities: [A('Reactive Tissue', 'any', 'Passive', '', 'A friendly Zerg unit on Creep gains DODGE (1) against attacks targeting it.'), LIVING_GLOB, CREEP_REMOVAL] },
+
+    { id: 'healing-pathogen', name: 'Healing Pathogen', type: 'virus', tag: 'Stukov\'s Forces', unique: true, bm: 0, slots: '',
+      abilities: [A('Universal Carrier', 'any', 'Passive', '', 'Right after an enemy unit with Infestation loses Supply or is destroyed, pick a friendly Biological unit within 12": it resolves HEAL (2).'), STUKOV_CREEP] },
+    { id: 'weighted-pustule', name: 'Weighted Pustule', type: 'virus', tag: 'Stukov\'s Forces', unique: true, bm: 0, slots: '',
+      abilities: [A('Fetid Touch', 'any', 'Passive', '', 'An enemy unit with Infestation can\'t resolve PLACE or set effects and can\'t return to reserves.'), STUKOV_CREEP] },
+    { id: 'hungering-infestation', name: 'Hungering Infestation', type: 'virus', tag: 'Stukov\'s Forces', unique: true, bm: 0, slots: '',
+      abilities: [A('Growing Infestation', 'any', 'Passive', '', 'An enemy unit with Infestation can\'t use, or be targeted by, enemy Reaction abilities, except Restoration.'), STUKOV_CREEP] }
   ];
 
   window.TMG_DATA = window.TMG_DATA || { factions: {} };
@@ -256,7 +319,8 @@
     sources: [
       { file: 'StarCraft-Zerg-P2P-Card-Sheets-A4_EN.pdf', label: 'Wave 1 card sheets', version: 'May 2026, v1.0' },
       { file: 'StarCraft-Zerg-P2P-W2-Card-Sheets-A4_EN.pdf', label: 'Wave 2 card sheets', version: 'v1.06.26' },
-      { file: 'StarCraft-Zerg-P2P-W3-Card-Sheets-A4_EN.pdf', label: 'Wave 3 card sheets', version: 'September 2026, v1.0' }
+      { file: 'StarCraft-Zerg-P2P-W3-Card-Sheets-A4_EN.pdf', label: 'Wave 3 card sheets', version: 'September 2026, v1.0' },
+      { file: 'StarCraft-Zerg-P2P-W4-Card-Sheets-A4_EN.pdf', label: 'Wave 4 card sheets', version: 'December 2026, v1.0' }
     ],
     units: units,
     cards: cards

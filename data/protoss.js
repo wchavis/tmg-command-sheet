@@ -1,5 +1,5 @@
 /* Protoss card library for TMG Command Sheet.
- * Source: Archon Studio Protoss P2P card sheets (Wave 1 May 2026 v1.0; Waves 2-3 September 2026 v1.0).
+ * Source: Archon Studio Protoss P2P card sheets (Wave 1 May 2026 v1.0; Waves 2-3 September 2026 v1.0; Wave 4 December 2026 v1.0).
  * Ability text is a short summary in our own words; the printed cards have the full wording.
  * Phases: any | move | assault | combat. Reminders use phase "assault" or "score".
  * shield: the SHIELD value. It is added to the first model's Hit Points; the unit keeps the
@@ -35,6 +35,12 @@
   var RECALL = A('Strategic Recall', 'move', 'Active', '', 'The active, unengaged Ground unit returns to reserves instead of taking an action.');
   var STRIKE = function (roa, hit) { return W('Strike', 'combat', 'E', 'Ground', roa, hit, '-', '-', '1'); };
   var PSI_BLADES = W('Psi Blades', 'combat', 'E', 'Ground', '4', '3+', 'Light', 'D3', '1');
+
+  var SCARAB_ABS = [
+    A('Timed Life', 'any', 'Passive', '', 'Removed at the end of the round.'),
+    A('Nimble', 'any', 'Passive', '', 'Always eligible to Evade attacks and special abilities.'),
+    A('Proximity Detonation', 'assault', 'Passive', '', 'When an enemy Ground unit ends its activation within 2", this unit makes a close combat attack against it, then is removed.'),
+    A('Explosive Charge', 'assault', 'Passive', '', 'Right after a successful charge, it makes a close combat attack against one charge target, then is removed.')];
 
   var units = [
     /* ---- Wave 1 ---- */
@@ -172,7 +178,62 @@
       upgrades: [
         { id: 'psionic-storm', name: 'Psionic Storm', abilities: [A('Psionic Storm', 'move', 'Active', '2 PE', STORM('5+'))] },
         { id: 'farsight', name: 'Farsight', abilities: [A('Farsight', 'move', 'Active', '1 PE', 'A friendly unit within 12" gets an Evade roll against all attacks targeting it until the end of the round.')] }
-      ] }
+      ] },
+
+    /* ---- Wave 4 ---- */
+    { id: 'alarak', name: 'Alarak', unique: true, slot: 'Hero', role: 'Damage Dealer', size: 2, shield: 3, speed: '7', armour: '4+', evade: '5+', hp: 6,
+      brackets: [[1, 1, 1]],
+      abilities: [COMMANDER,
+        A('Sacrifice', 'any', 'Reaction', '1 PE', 'When this unit takes damage, pick another friendly Biological unit within 8": it suffers 2 damage, and the damage to this unit is reduced by 2 (3 when Empowered).'),
+        A('Highlord of the Tal\'darim', 'any', 'Passive', '', 'Add up the Supply all friendly units have lost. 2+: +3 IMPACT dice when this unit resolves IMPACT. 4+: its weapons gain INSTANT. 6+: its abilities are Empowered.'),
+        A('Wrath of the Highlord', 'assault', 'Active', '0 PE', 'Another friendly Biological unit within 8" suffers 2 damage; this unit makes a 4" Run (6" when Empowered).'),
+        A('Destruction Wave', 'assault', 'Active', '0 PE', 'Another friendly Biological unit within 8" suffers 2 damage; then an enemy unit within 8" suffers HITS 4 (1) (HITS 6 (1) when Empowered).'),
+        A('Empower Me', 'assault', 'Active', '0 PE', 'Another friendly Biological unit within 8" suffers 2 damage; this unit\'s Bane Blades get BUFF RoA (4) (BUFF RoA (6) when Empowered).'),
+        DEV(6, '4+')],
+      weapons: [W('Bane Blades', 'combat', 'E', 'Ground', '6', '2+', 'Light, Armoured', 'D3+1', '1')],
+      upgrades: [] },
+    { id: 'slayer', name: 'Slayer (Stalker)', tag: 'Tal\'darim', slot: 'Elite', role: 'Damage Dealer', size: 3, shield: 3, speed: '4/8', armour: '4+', evade: '6+', hp: 6,
+      brackets: [[1, 1, 1], [2, 2, 2]],
+      abilities: [A('Squadron', 'any', 'Passive', '', 'This unit\'s horizontal coherency is 4".'),
+        A('Seek Bloodshed', 'any', 'Reaction', '1 PE', 'When another friendly unit within 12" loses Supply, this unit (if unengaged) may Move directly toward it.'),
+        A('Bloodshard Blink', 'any', 'Passive', '', 'Right before this unit resolves PLACE, you may pick an enemy unit: its weapons gain BUFF RoA (1) against that unit, but it must PLACE directly toward it.'),
+        A('Blink', 'move', 'Active', '1 PE', 'Resolve PLACE (6). Models can\'t be set within an enemy\'s engagement range.')],
+      weapons: [W('Particle Disruptors', 'assault', '12', 'All', '4', '3+', 'Armoured', 'D3', '2'), W('Stomp', 'combat', 'E', 'Ground', '2', '5+', '-', '-', '1')],
+      upgrades: [] },
+    { id: 'taldarim-pylon', name: 'Tal\'darim Pylon', tag: 'Tal\'darim', unique: true, slot: 'Other', role: 'Tactician', size: 3, shield: 2, speed: '-', armour: '5+', evade: '-', hp: 6,
+      brackets: [[1, 1, 0]],
+      abilities: [
+        A('Bloodshard Monument', 'any', 'Passive', '', 'When a unit within 8" loses Supply, ready one non-unique exhausted tactical card.'),
+        A('Warp Conduit', 'any', 'Passive', '', 'Once per round, a Ground unit may deploy from reserves using this Pylon\'s base as its entry edge. That unit\'s activation ends.'),
+        STRUCTURE,
+        A('Overwatch', 'assault', 'Reaction', '1 PE', 'An enemy unit ends its activation within 8": this unit makes a ranged attack against it right away.')],
+      weapons: [W('Overcharged Pylon', 'assault', '8', 'All', '3', '3+', '-', '-', '1', 'PIERCE Armoured (2), PINPOINT')],
+      upgrades: [] },
+    { id: 'reaver', name: 'Reaver', slot: 'Elite', role: 'Damage Dealer', size: 4, shield: 6, speed: '6', armour: '5+', evade: '-', hp: 8,
+      brackets: [[1, 1, 2]],
+      abilities: [
+        A('Large', 'any', 'Passive', '', 'Can\'t move through gaps under 3" wide. Size 0-1 impassable terrain (not tokens) it moves through or ends on is removed from the game.'),
+        A('Limited Artificial Intelligence', 'any', 'Passive', '', 'While it is the parent of a Summoned unit, it can\'t Summon another.'),
+        A('Scarab', 'move', 'Active', '0 PE', 'Resolve SUMMON (Scarab). The Scarab may then make a Move.', 'once per game'),
+        A('Microfactory', 'move', 'Active', '2 PE', 'This unit\'s Scarab ability can be used again this round.'),
+        A('Siege Triangulation', 'assault', 'Active', '1 PE', 'Move a Scarab, Solarite Scarab or Phasing Scarab this unit made up to 5".'),
+        INDOMITABLE],
+      weapons: [W('Crawl Over', 'combat', 'E', 'Ground', '2', '2+', '-', '-', '1')],
+      upgrades: [
+        { id: 'solarite-scarab', name: 'Solarite Scarab', abilities: [A('Solarite Scarab', 'move', 'Active', '0 PE', 'Resolve SUMMON (Solarite Scarab). It may then make a Move.', 'once per game')] },
+        { id: 'phasing-scarab', name: 'Phasing Scarab', abilities: [A('Phasing Scarab', 'move', 'Active', '0 PE', 'Resolve SUMMON (Phasing Scarab). It may then make a Move.', 'once per game')] },
+        { id: 'shuttle', name: 'Shuttle', abilities: [A('Shuttle', 'move', 'Active', '0 PE', 'Usable while in reserves. Place a faction indicator more than 10" from enemies. At the end of the round you may deploy this unit touching it; its activation ends.', 'once per game'),
+          R('Shuttle: deploy', 'score', 'If you placed the Shuttle indicator, you may deploy the Reaver touching it.', 'end of round')] }
+      ] },
+    { id: 'scarab', name: 'Scarab', slot: 'Summoned', role: 'Damage Dealer', size: 1, shield: 1, speed: '3', armour: '6+', evade: '3+', hp: 2,
+      brackets: [[1, 1, 0]], abilities: SCARAB_ABS,
+      weapons: [W('Scarab Detonation', 'combat', 'E', 'Ground', '12', '2+', '-', '-', '1', 'CRITICAL HIT (2)')], upgrades: [] },
+    { id: 'solarite-scarab', name: 'Solarite Scarab', slot: 'Summoned', role: 'Damage Dealer', size: 1, shield: 1, speed: '5', armour: '6+', evade: '3+', hp: 2,
+      brackets: [[1, 1, 0]], abilities: SCARAB_ABS,
+      weapons: [W('Solarite Blast', 'combat', 'E', 'Ground', '5', '2+', '-', '-', '2', 'CRITICAL HIT (2), INSTANT')], upgrades: [] },
+    { id: 'phasing-scarab', name: 'Phasing Scarab', slot: 'Summoned', role: 'Damage Dealer', size: 1, shield: 1, speed: '3', armour: '6+', evade: '3+', hp: 2,
+      brackets: [[1, 1, 0]], abilities: SCARAB_ABS,
+      weapons: [W('Phase Blast', 'combat', 'E', 'Ground', '6', '2+', 'Armoured', 'D3', '1', 'CRITICAL HIT (2), PIERCE Armoured (2)')], upgrades: [] }
   ];
 
   var cards = [
@@ -223,7 +284,14 @@
       abilities: [A('Our Duty Is Unending', 'any', 'Active', '', 'Ready up to two of your exhausted tactical cards.', 'once per game'),
         A('Khassar de Templari', 'any', 'Active', '', 'Instead of an action, pick another friendly Biological unit that already activated this phase. It performs one action available this phase, then suffers NON-LETHAL DAMAGE (3).')] },
     { id: 'templar-archives', name: 'Templar Archives', type: 'tactical', unique: true, bm: 1, slots: '2 Support',
-      abilities: [A('Ancestral Wisdom', 'any', 'Reaction', '', 'Once per round, when a friendly Support unit uses a special ability that costs PE, it costs 1 PE less (minimum 0).', 'does not exhaust the card', { noExhaust: true })] }
+      abilities: [A('Ancestral Wisdom', 'any', 'Reaction', '', 'Once per round, when a friendly Support unit uses a special ability that costs PE, it costs 1 PE less (minimum 0).', 'does not exhaust the card', { noExhaust: true })] },
+
+    /* ---- Wave 4 ---- */
+    { id: 'taldarim', name: 'Tal\'darim', type: 'faction', tag: 'Tal\'darim', unique: true, bm: 1, slots: '4 Core, 1 Elite, 1 Hero',
+      abilities: [A('Chain of Ascension', 'any', 'Passive', '', 'Add up the Supply all friendly units have lost. 4+: all your units\' first weapon used gains PRECISION (1). 6+: it also gains CRITICAL HIT (1).'),
+        A('Proxy Pylon', 'move', 'Active', '', 'With no friendly Tal\'darim Pylon on the table, set one anywhere at ground level more than 10" from enemies. It can\'t use its special abilities (except Structure) this round.')] },
+    { id: 'robotics-support-bay', name: 'Robotics Support Bay', type: 'tactical', unique: true, bm: 1, slots: '2 Elite',
+      abilities: [A('Master of Robotics', 'move', 'Active', '', 'The active Mechanical unit resolves HEAL (2).')] }
   ];
 
   window.TMG_DATA = window.TMG_DATA || { factions: {} };
@@ -234,7 +302,8 @@
     sources: [
       { file: 'StarCraft-Protoss-P2P-Card-Sheets-A4_EN.pdf', label: 'Wave 1 card sheets', version: 'May 2026, v1.0' },
       { file: 'StarCraft-Protoss-P2P-W2-Card-Sheets-A4_EN.pdf', label: 'Wave 2 card sheets', version: 'September 2026, v1.0' },
-      { file: 'StarCraft-Protoss-P2P-W3-Card-Sheets-A4_EN.pdf', label: 'Wave 3 card sheets', version: 'September 2026, v1.0' }
+      { file: 'StarCraft-Protoss-P2P-W3-Card-Sheets-A4_EN.pdf', label: 'Wave 3 card sheets', version: 'September 2026, v1.0' },
+      { file: 'StarCraft-Protoss-P2P-W4-Card-Sheets-A4_EN.pdf', label: 'Wave 4 card sheets', version: 'December 2026, v1.0' }
     ],
     units: units,
     cards: cards
